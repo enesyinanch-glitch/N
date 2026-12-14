@@ -46,7 +46,7 @@ const WordWall: React.FC = () => {
   const o = interpolate(frame, [0, 20], [0, 1], clamp);
   const words = PROBLEMS.map((p) => p[0]);
   return (
-    <AbsoluteFill style={{ opacity: o * 0.5, justifyContent: "center", gap: 18, overflow: "hidden" }}>
+    <AbsoluteFill style={{ opacity: o * 0.5, justifyContent: "center", gap: 18, overflow: "hidden", WebkitMaskImage: "radial-gradient(ellipse 50% 45% at 50% 50%, black 40%, transparent 100%)" }}>
       {Array.from({ length: 12 }).map((_, r) => {
         const row = [...words.slice(r % 5), ...words, ...words, ...words].join("   ");
         const dir = r % 2 ? 1 : -1;
