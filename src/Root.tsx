@@ -2,6 +2,7 @@ import React from "react";
 import { Composition } from "remotion";
 import { HelloWorld } from "./HelloWorld";
 import { Cube } from "./Cube";
+import { GsapDemo } from "./GsapDemo";
 
 export const RemotionRoot: React.FC = () => (
   <>
@@ -14,5 +15,6 @@ export const RemotionRoot: React.FC = () => (
     height={1920}
   />
   <Composition id="Cube" component={Cube} durationInFrames={90} fps={30} width={1080} height={1920} />
+  <Composition id="GsapDemo" component={GsapDemo} durationInFrames={90} fps={30} width={1080} height={1920} />
   </>
 );
