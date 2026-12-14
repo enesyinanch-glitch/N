@@ -21,8 +21,10 @@
   "dependencies": {
     "@react-three/fiber": "^9.8.2",
     "@remotion/cli": "^4.0.550",
+    "@remotion/lottie": "^4.0.550",
     "@remotion/three": "^4.0.550",
     "gsap": "^3.15.1",
+    "lottie-web": "^5.13.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "remotion": "^4.0.550",
