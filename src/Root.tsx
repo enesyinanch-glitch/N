@@ -5,6 +5,7 @@ import { Cube } from "./Cube";
 import { GsapDemo } from "./GsapDemo";
 import { LottieDemo } from "./LottieDemo";
 import { MotionDemo } from "./MotionDemo";
+import { Showreel, SHOWREEL_DURATION } from "./Showreel";
 
 export const RemotionRoot: React.FC = () => (
   <>
@@ -20,5 +21,6 @@ export const RemotionRoot: React.FC = () => (
   <Composition id="GsapDemo" component={GsapDemo} durationInFrames={90} fps={30} width={1080} height={1920} />
   <Composition id="LottieDemo" component={LottieDemo} durationInFrames={90} fps={30} width={1080} height={1080} />
   <Composition id="MotionDemo" component={MotionDemo} durationInFrames={90} fps={30} width={1080} height={1080} />
+  <Composition id="Showreel" component={Showreel} durationInFrames={SHOWREEL_DURATION} fps={30} width={1080} height={1920} />
   </>
 );
