@@ -1,175 +1,140 @@
 /* Sınav Kaygısıyla Başa Çıkmak — etkileşimli sunum
-   three.js: arka plandaki parçacık küresi (kaygı = dağınıklık)
-   GSAP: geçişler ve zamanlamalar */
+   three.js: tek bir parçacık küresi (kaygı arttıkça dağılır, ısınır)
+   GSAP: slayt geçişleri ve etkileşim yanıtları */
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  gsap.config({ nullTargetWarn: false });
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* ---------- 1. THREE.JS PARÇACIK KÜRESİ ---------- */
-  const canvas = $('#bg');
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  /* ---------- 1. KÜRE ---------- */
+  const renderer = new THREE.WebGLRenderer({ canvas: $('#bg'), antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
-  camera.position.z = 8;
+  const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+  camera.position.z = 9;
 
-  const N = 4200;
-  const home = new Float32Array(N * 3), seed = new Float32Array(N), pos = new Float32Array(N * 3);
+  const N = 6000;
+  const home = new Float32Array(N * 3), seed = new Float32Array(N);
   const golden = Math.PI * (3 - Math.sqrt(5));
   for (let i = 0; i < N; i++) {
-    let r, x, y, z;
-    if (i < N * 0.78) {               // küre yüzeyi (Fibonacci dağılımı)
-      const t = i / (N * 0.78);
-      y = 1 - 2 * t; const rad = Math.sqrt(1 - y * y), th = golden * i;
-      r = 1.8 + (Math.random() - 0.5) * 0.08;
-      x = Math.cos(th) * rad * r; z = Math.sin(th) * rad * r; y *= r;
-    } else {                          // çevre tozu
-      const u = Math.random() * 2 - 1, th = Math.random() * Math.PI * 2;
-      r = 2.6 + Math.random() * 4.5; const s = Math.sqrt(1 - u * u);
-      x = Math.cos(th) * s * r; y = u * r; z = Math.sin(th) * s * r;
-    }
-    home.set([x, y, z], i * 3); seed[i] = Math.random();
+    const t = (i + 0.5) / N, y = 1 - 2 * t, r = Math.sqrt(1 - y * y), th = golden * i;
+    const R = 2 + (Math.random() - 0.5) * 0.05;
+    home.set([Math.cos(th) * r * R, y * R, Math.sin(th) * r * R], i * 3);
+    seed[i] = Math.random();
   }
   const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 3), 3));
   geo.setAttribute('aHome', new THREE.BufferAttribute(home, 3));
   geo.setAttribute('aSeed', new THREE.BufferAttribute(seed, 1));
-
   const U = {
-    uTime: { value: 0 }, uChaos: { value: 0.55 }, uBreath: { value: 0 },
-    uAlpha: { value: 1 }, uPx: { value: renderer.getPixelRatio() },
-    uCalm: { value: new THREE.Color('#5eead4') }, uHot: { value: new THREE.Color('#fb7185') }
+    uTime: { value: 0 }, uChaos: { value: 0.55 }, uBreath: { value: 0 }, uAlpha: { value: 0 },
+    uPx: { value: renderer.getPixelRatio() },
+    uCalm: { value: new THREE.Color('#f5f5f7') }, uCool: { value: new THREE.Color('#2997ff') },
+    uHot: { value: new THREE.Color('#ff453a') }, uWarm: { value: new THREE.Color('#ff9f0a') }
   };
-  const mat = new THREE.ShaderMaterial({
+  const orb = new THREE.Points(geo, new THREE.ShaderMaterial({
     uniforms: U, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     vertexShader: `
       attribute vec3 aHome; attribute float aSeed;
       uniform float uTime, uChaos, uBreath, uPx;
-      varying float vA; varying float vS;
+      varying float vS; varying float vD; varying float vY;
       void main(){
-        vec3 p = aHome * (1.0 + uBreath * 0.38);
+        vec3 p = aHome * (1.0 + uBreath * 0.32);
         float s = aSeed * 6.2831;
-        // yavaş dalgalanma: her zaman var, kaygıyla büyür
-        vec3 drift = vec3(sin(uTime*.7+s*3.), cos(uTime*.6+s*5.), sin(uTime*.5+s*7.));
-        // titreme: yalnızca kaygı yüksekken
-        vec3 jit = vec3(sin(uTime*17.+s*40.), cos(uTime*19.+s*31.), sin(uTime*23.+s*17.));
-        p += drift * (0.04 + uChaos * uChaos * 0.9) + jit * uChaos * uChaos * 0.07;
+        vec3 drift = vec3(sin(uTime*.6+s*3.), cos(uTime*.5+s*5.), sin(uTime*.45+s*7.));
+        vec3 jit = vec3(sin(uTime*15.+s*40.), cos(uTime*17.+s*31.), sin(uTime*21.+s*17.));
+        float c2 = uChaos * uChaos;
+        p += drift * (0.015 + c2 * 1.1) + jit * c2 * 0.06;
         vec4 mv = modelViewMatrix * vec4(p, 1.0);
         gl_Position = projectionMatrix * mv;
-        gl_PointSize = (1.8 + aSeed * 2.8) * uPx * (9.0 / -mv.z);
-        vA = smoothstep(14.0, 3.0, -mv.z); vS = aSeed;
+        gl_PointSize = (1.7 + aSeed * 2.2) * uPx * (9.0 / -mv.z);
+        vS = aSeed; vD = -mv.z; vY = aHome.y;
       }`,
     fragmentShader: `
-      uniform float uChaos, uAlpha; uniform vec3 uCalm, uHot;
-      varying float vA; varying float vS;
+      uniform float uChaos, uAlpha; uniform vec3 uCalm, uCool, uHot, uWarm;
+      varying float vS; varying float vD; varying float vY;
       void main(){
-        float d = length(gl_PointCoord - .5);
-        if (d > .5) discard;
-        float g = smoothstep(.5, 0., d);
-        vec3 c = mix(uCalm, uHot, smoothstep(.15, .85, uChaos + (vS - .5) * .25));
-        gl_FragColor = vec4(c, g * vA * uAlpha);
+        float d = length(gl_PointCoord - .5); if (d > .5) discard;
+        float g = smoothstep(.5, .05, d);
+        vec3 calm = mix(uCalm, uCool, smoothstep(.2, 2., vY) * .8);
+        vec3 hot = mix(uWarm, uHot, vS);
+        vec3 c = mix(calm, hot, smoothstep(.25, .8, uChaos + (vS - .5) * .2));
+        float depth = smoothstep(13., 7., vD) * .75 + .25;
+        gl_FragColor = vec4(c, g * depth * uAlpha * 1.25);
       }`
-  });
-  const orb = new THREE.Points(geo, mat);
+  }));
   scene.add(orb);
 
   const mouse = { x: 0, y: 0 };
-  addEventListener('pointermove', e => {
-    mouse.x = e.clientX / innerWidth - 0.5; mouse.y = e.clientY / innerHeight - 0.5;
-  });
+  addEventListener('pointermove', e => { mouse.x = e.clientX / innerWidth - 0.5; mouse.y = e.clientY / innerHeight - 0.5; });
   function resize() {
     renderer.setSize(innerWidth, innerHeight, false);
     camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
   }
   addEventListener('resize', resize); resize();
-
-  const t0 = performance.now();
-  (function loop() {
-    const t = (performance.now() - t0) / 1000;
-    U.uTime.value = t;
-    const spin = 0.05 + U.uChaos.value * 0.25;
-    orb.rotation.y += spin * 0.016;
-    orb.rotation.x = Math.sin(t * 0.2) * 0.15;
-    camera.position.x += (mouse.x * 0.8 - camera.position.x) * 0.04;
-    camera.position.y += (-mouse.y * 0.5 - camera.position.y) * 0.04;
-    camera.lookAt(0, 0, 0);
+  const t0 = performance.now(); let last = t0;
+  (function loop(now = t0) {
+    const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now;
+    U.uTime.value = (now - t0) / 1000;
+    orb.rotation.y += (0.06 + U.uChaos.value * 0.3) * dt;
+    orb.rotation.x += ((mouse.y * 0.3) - orb.rotation.x) * 0.03;
+    orb.rotation.z += ((-mouse.x * 0.15) - orb.rotation.z) * 0.03;
     renderer.render(scene, camera);
     requestAnimationFrame(loop);
   })();
 
-  function setOrb(mode, chaos) {
-    const bg = Number(mode) > 5, x = bg ? 4.6 : Number(mode);
-    const aspectFix = innerWidth < 900 ? 0 : 1;          // dar ekranda ortala
-    gsap.to(orb.position, { x: x * aspectFix, z: bg ? -3.5 : 0, duration: 1.6, ease: 'power3.inOut' });
-    gsap.to(U.uAlpha, { value: bg ? 0.4 : 1, duration: 1.2 });
+  function setOrb(slide, chaos) {
+    const off = slide.dataset.orb === 'off';
+    gsap.to(U.uAlpha, { value: off ? 0 : 1, duration: off ? 0.6 : 1.4, ease: 'power2.inOut' });
+    if (!off) gsap.to(orb.position, { z: +(slide.dataset.orbZ || 0), duration: 1.6, ease: 'power3.inOut' });
     gsap.to(U.uChaos, { value: chaos, duration: 1.4, ease: 'power2.out' });
   }
 
-  /* ---------- 2. SLAYT MOTORU ---------- */
+  /* ---------- 2. SLAYTLAR ---------- */
   const slides = $$('.slide');
-  const dots = $('#dots');
-  let cur = -1, busy = false;
-  $('#tot').textContent = String(slides.length).padStart(2, '0');
-  slides.forEach((_, i) => {
-    const b = document.createElement('button');
-    b.setAttribute('aria-label', `Slayt ${i + 1}`);
-    b.onclick = () => go(i);
-    dots.appendChild(b);
-  });
-
+  let cur = -1;
+  $('#tot').textContent = slides.length;
   const state = { anx: 5, anx2: 5 };
   const chaosFor = s => {
     const c = s.dataset.chaos;
-    if (c === 'slider') return 0.08 + state.anx / 10 * 0.92;
-    if (c === 'slider2') return 0.08 + state.anx2 / 10 * 0.92;
+    if (c === 'slider') return 0.06 + state.anx / 10 * 0.9;
+    if (c === 'slider2') return 0.06 + state.anx2 / 10 * 0.9;
     return parseFloat(c);
   };
 
   function go(n) {
     n = Math.max(0, Math.min(slides.length - 1, n));
-    if (n === cur || busy) return;
-    busy = true;
-    const dir = n > cur ? 1 : -1;
+    if (n === cur) return;
     const prev = slides[cur], next = slides[n];
     if (prev) {
-      gsap.to(prev.querySelectorAll('[data-a]'), {
-        y: -30 * dir, opacity: 0, duration: 0.35, stagger: 0.03, ease: 'power2.in',
-        onComplete: () => prev.classList.remove('active')
-      });
+      gsap.killTweensOf(prev);
+      gsap.to(prev, { opacity: 0, duration: 0.35, ease: 'power1.in', onComplete: () => prev.classList.remove('active') });
       if (prev.id === 'breathSlide') stopBreath();
     }
-    const els = next.querySelectorAll('[data-a]');
-    gsap.set(els, { y: 40 * dir, opacity: 0 });
-    gsap.delayedCall(prev ? 0.38 : 0, () => {
-      next.classList.add('active');
-      gsap.to(els, { y: 0, opacity: 1, duration: 0.9, stagger: 0.08, ease: 'power3.out',
-        onComplete: () => { busy = false; } });
-      onEnter(n, next);
-    });
+    gsap.killTweensOf(next);
+    next.classList.add('active');
+    gsap.fromTo(next, { opacity: 0 }, { opacity: 1, duration: 0.6, delay: prev ? 0.25 : 0 });
+    gsap.fromTo(next.querySelectorAll('[data-a]'), { opacity: 0, y: 18 },
+      { opacity: 1, y: 0, duration: 0.9, stagger: 0.07, ease: 'power3.out', delay: prev ? 0.3 : 0.1 });
     cur = n;
-    setOrb(next.dataset.orb, chaosFor(next));
-    $('#cur').textContent = String(n + 1).padStart(2, '0');
-    $$('button', dots).forEach((d, i) => d.classList.toggle('on', i === n));
-    gsap.to('#bar', { width: `${(n + 1) / slides.length * 100}%`, duration: 0.8, ease: 'power2.out' });
+    setOrb(next, chaosFor(next));
+    if (next.querySelector('#curve')) drawCurve();
+    if (next.querySelector('#quiz')) renderQuiz(quizI);
+    if (next.querySelector('#myplan')) renderPlan();
+    $('#cur').textContent = n + 1;
+    gsap.to('#bar', { width: `${(n + 1) / slides.length * 100}%`, duration: 0.6, ease: 'power2.out' });
     history.replaceState(null, '', `#${n + 1}`);
   }
 
-  function onEnter(n, el) {
-    if (el.querySelector('#curve')) drawCurve();
-    if (el.querySelector('#quiz') && !quizStarted) renderQuiz(0);
-  }
-
-  const typing = () => ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName) && document.activeElement.type !== 'range';
+  const typing = () => document.activeElement.tagName === 'INPUT';
   addEventListener('keydown', e => {
     if (typing()) { if (e.key === 'Escape') document.activeElement.blur(); return; }
-    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); go(cur + 1); }
-    else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); go(cur - 1); }
+    if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); go(cur + 1); }
+    else if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); go(cur - 1); }
     else if (e.key === 'Home') go(0);
     else if (e.key === 'End') go(slides.length - 1);
-    else if (e.key.toLowerCase() === 'f') {
-      document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
-    }
+    else if (e.key.toLowerCase() === 'f') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
   });
   $('#next').onclick = () => go(cur + 1);
   $('#prev').onclick = () => go(cur - 1);
@@ -178,206 +143,230 @@
   addEventListener('touchend', e => {
     if (tx === null) return;
     const dx = e.changedTouches[0].clientX - tx;
-    if (Math.abs(dx) > 60 && !e.target.closest('input')) go(cur + (dx < 0 ? 1 : -1));
+    if (Math.abs(dx) > 60) go(cur + (dx < 0 ? 1 : -1));
     tx = null;
   });
 
-  /* ---------- 3. KAYGI ÖLÇERİ ---------- */
-  const label = v => v <= 2 ? 'Sakin' : v <= 5 ? 'Hafif gergin' : v <= 8 ? 'Epey kaygılı' : 'Alarm modu';
-  $('#anx').addEventListener('input', e => {
-    state.anx = +e.target.value;
-    $('#anxVal').textContent = state.anx; $('#anxLbl').textContent = label(state.anx);
-    $('#anx2').value = state.anx; state.anx2 = state.anx; updateEnd();
-    setOrb(slides[cur].dataset.orb, chaosFor(slides[cur]));
-  });
-  function updateEnd() {
-    $('#anx2Val').textContent = state.anx2;
-    const d = state.anx2 - state.anx;
-    $('#anxDiff').textContent = `Başta: ${state.anx}` + (d < 0 ? ` · ${-d} puan düştü` : d > 0 ? ` · ${d} puan arttı` : '');
+  // segmentli kontrol yardımcısı
+  function seg(el, onPick) {
+    $$('button', el).forEach(b => b.addEventListener('click', () => {
+      $$('button', el).forEach(x => x.classList.toggle('on', x === b));
+      onPick(b);
+    }));
   }
-  $('#anx2').addEventListener('input', e => {
-    state.anx2 = +e.target.value; updateEnd();
-    setOrb(slides[cur].dataset.orb, chaosFor(slides[cur]));
-  });
+  const pop = el => gsap.fromTo(el, { scale: 0.96 }, { scale: 1, duration: 0.45, ease: 'back.out(3)' });
 
-  /* ---------- 4. YERKES–DODSON EĞRİSİ ---------- */
-  const cx = v => 40 + v / 100 * 450;
-  const cy = v => 260 - 215 * Math.exp(-Math.pow((v - 50) / 24, 2));
-  let curveDrawn = false;
+  /* ---------- 3. ÖLÇEK (2 ve 13) ---------- */
+  function buildScale(box, key, onSet) {
+    for (let v = 0; v <= 10; v++) {
+      const b = document.createElement('button');
+      b.textContent = v; b.setAttribute('role', 'radio'); b.setAttribute('aria-label', `${v}`);
+      b.onclick = () => onSet(v);
+      box.appendChild(b);
+    }
+  }
+  function paintScale(box, v) { $$('button', box).forEach((b, i) => { b.classList.toggle('on', i === v); b.setAttribute('aria-checked', i === v); }); }
+  function countTo(el, v) {
+    const o = { n: +el.textContent };
+    gsap.to(o, { n: v, duration: 0.5, ease: 'power2.out', onUpdate: () => { el.textContent = Math.round(o.n); } });
+  }
+  function setAnx(v) {
+    state.anx = v; state.anx2 = v;
+    countTo($('#anxVal'), v); paintScale($('#scale1'), v);
+    $('#anx2Val').textContent = v; paintScale($('#scale2'), v); updateDelta();
+    if (cur >= 0) setOrb(slides[cur], chaosFor(slides[cur]));
+  }
+  function setAnx2(v) {
+    state.anx2 = v; countTo($('#anx2Val'), v); paintScale($('#scale2'), v); updateDelta();
+    setOrb(slides[cur], chaosFor(slides[cur]));
+  }
+  function updateDelta() {
+    const d = state.anx - state.anx2;
+    $('#delta').innerHTML = d > 0 ? `Başta ${state.anx} demiştin. <b>${d} puan düştü.</b>`
+      : d < 0 ? `Başta ${state.anx} demiştin. ${-d} puan arttı. Bu da normal.` : `Başta ${state.anx} demiştin.`;
+  }
+  buildScale($('#scale1'), 'anx', setAnx);
+  buildScale($('#scale2'), 'anx2', setAnx2);
+
+  /* ---------- 4. EĞRİ ---------- */
+  const cx = v => 20 + v / 100 * 480;
+  const cy = v => 280 - 240 * Math.exp(-Math.pow((v - 50) / 22, 2));
+  const zoneText = [
+    'Motivasyon düşük. "Nasılsa kolay" deyip hazırlığı ertelersin.',
+    'En verimli bölge. Dikkatin açık, enerjin yerinde. Hedef burası.',
+    'Alarm çok yüksek. Zihin boşalır, bildiklerin bile uzaklaşır.'
+  ];
+  let curveV = 50, curveDrawn = false;
   function drawCurve() {
     const path = $('#curvePath');
     if (!curveDrawn) {
       let d = '';
-      for (let v = 0; v <= 100; v += 1) d += (v ? 'L' : 'M') + cx(v).toFixed(1) + ' ' + cy(v).toFixed(1);
-      path.setAttribute('d', d);
-      curveDrawn = true;
+      for (let v = 0; v <= 100; v++) d += (v ? 'L' : 'M') + cx(v).toFixed(1) + ' ' + cy(v).toFixed(1);
+      path.setAttribute('d', d); curveDrawn = true;
     }
     const len = path.getTotalLength();
-    gsap.fromTo(path, { strokeDasharray: len, strokeDashoffset: len }, { strokeDashoffset: 0, duration: 1.8, ease: 'power2.inOut', delay: 0.3 });
-    updateCurve();
+    gsap.fromTo(path, { strokeDasharray: len, strokeDashoffset: len }, { strokeDashoffset: 0, duration: 1.4, ease: 'power2.inOut', delay: 0.4 });
+    moveCurve(curveV, true);
   }
-  const zones = [
-    [25, 'Az kaygı', 'Motivasyon düşük. "Nasılsa kolay" deyip hazırlığı erteleme riski.', '#7dd3fc'],
-    [70, 'Orta kaygı', 'En verimli bölge. Dikkatin açık, enerjin yerinde. Hedef burası.', '#5eead4'],
-    [101, 'Yüksek kaygı', 'Alarm çok yüksek. Zihin boşalır, eller titrer, bildiklerin bile uzaklaşır.', '#fb7185']
-  ];
-  function updateCurve() {
-    const v = +$('#curveIn').value;
-    gsap.to('#curveDot', { attr: { cx: cx(v), cy: cy(v) }, duration: 0.3, ease: 'power2.out' });
-    const z = zones.find(z => v < z[0]);
-    const box = $('#curveTxt');
-    if (box.dataset.z !== z[1]) {
-      box.dataset.z = z[1];
-      box.innerHTML = `<h4 style="color:${z[3]}">${z[1]}</h4><p>${z[2]}</p>`;
-      gsap.fromTo(box, { opacity: 0, x: 12 }, { opacity: 1, x: 0, duration: 0.4 });
+  function moveCurve(v, instant) {
+    const o = { v: curveV };
+    curveV = v;
+    const zi = v < 30 ? 0 : v < 70 ? 1 : 2;
+    $$('#zoneSeg button').forEach((b, i) => b.classList.toggle('on', i === zi));
+    const zt = $('#zoneText');
+    if (zt.dataset.z !== String(zi)) {
+      zt.dataset.z = zi;
+      gsap.fromTo(zt, { opacity: 0 }, { opacity: 1, duration: 0.4, onStart: () => { zt.textContent = zoneText[zi]; } });
     }
-    gsap.to(U.uChaos, { value: 0.08 + v / 100 * 0.9, duration: 0.6 });
+    gsap.to(o, { v, duration: instant ? 0 : 0.8, ease: 'power3.inOut',
+      onUpdate: () => { $('#curveDot').setAttribute('cx', cx(o.v)); $('#curveDot').setAttribute('cy', cy(o.v)); } });
   }
-  $('#curveIn').addEventListener('input', updateCurve);
-
-  /* ---------- 5. KARTLAR ---------- */
-  $$('#body .tile').forEach(t => t.addEventListener('click', () => {
-    t.classList.toggle('open');
-    gsap.fromTo(t, { scale: 0.97 }, { scale: 1, duration: 0.5, ease: 'back.out(3)' });
-  }));
-  $$('.flip').forEach(f => f.addEventListener('click', () => f.classList.toggle('on')));
-
-  /* ---------- 6. DÜŞÜNCE LABORATUVARI ---------- */
-  $('#qBtn').addEventListener('click', () => {
-    const txt = $('#thought').value.trim() || 'Matematikten kesin kalacağım.';
-    const items = $$('#qs li');
-    items[0].querySelector('.echo')?.remove();
-    const echo = document.createElement('span');
-    echo.className = 'echo'; echo.textContent = `"${txt}"`;
-    items[0].prepend(echo);
-    gsap.set(items, { opacity: 0, x: -20 });
-    gsap.to(items, { opacity: 1, x: 0, stagger: 1.1, duration: 0.7, ease: 'power3.out' });
-    gsap.to(U.uChaos, { value: 0.12, duration: 4, ease: 'power1.inOut' });
-    $('#qBtn').textContent = 'Tekrar sorgula';
+  seg($('#zoneSeg'), b => moveCurve(+b.dataset.v));
+  $('#curve').addEventListener('click', e => {
+    const r = e.currentTarget.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width * 520;
+    moveCurve(Math.max(0, Math.min(100, (x - 20) / 480 * 100)));
   });
-  $('#thought').addEventListener('keydown', e => { if (e.key === 'Enter') $('#qBtn').click(); });
 
-  /* ---------- 7. KUTU NEFESİ ---------- */
-  let breathTl = null;
+  /* ---------- 5. BEDEN ---------- */
+  $$('#body .tile').forEach(t => t.addEventListener('click', () => { t.classList.toggle('open'); t.setAttribute('aria-expanded', t.classList.contains('open')); }));
+
+  /* ---------- 6. DÜŞÜNCELER ---------- */
+  $$('.thought').forEach(t => t.addEventListener('click', () => { t.classList.toggle('on'); pop(t); }));
+
+  /* ---------- 7. SINA ---------- */
+  function ask(txt) {
+    $('#echo').textContent = `"${txt}"`;
+    gsap.fromTo('#qs li', { opacity: 0, y: 14 }, { opacity: 1, y: 0, stagger: 0.8, duration: 0.7, ease: 'power3.out' });
+  }
+  $('#ask').addEventListener('submit', e => {
+    e.preventDefault();
+    const v = $('#thought').value.trim() || $('#thought').placeholder;
+    $('#thought').blur(); ask(v);
+  });
+  $$('.samples button').forEach(b => b.addEventListener('click', () => { $('#thought').value = b.textContent; ask(b.textContent); }));
+
+  /* ---------- 8. NEFES ---------- */
+  let breathTl = null, pattern = [4, 4, 4, 4];
+  const patternText = p => {
+    const names = ['al', 'tut', 'ver', 'tut'];
+    return p.map((s, i) => s ? `${s} saniye ${names[i]}` : null).filter(Boolean).join(', ') + '.';
+  };
   function stopBreath() {
     breathTl?.kill(); breathTl = null;
     gsap.to(U.uBreath, { value: 0, duration: 1 });
-    $('#phase').textContent = 'Hazır mısın?'; $('#count').textContent = '';
-    gsap.set('#boxDot', { left: -8, top: 'auto', bottom: -8 });
-    $('#breathBtn').textContent = 'Başlat · 3 tur';
+    $('#phase').textContent = 'Birlikte nefes alalım.';
+    $('#count').textContent = patternText(pattern);
+    $('#breathBtn').textContent = 'Başlat';
   }
+  seg($('#techSeg'), b => { pattern = b.dataset.p.split(',').map(Number); stopBreath(); });
   $('#breathBtn').addEventListener('click', () => {
     if (breathTl) { stopBreath(); return; }
     $('#breathBtn').textContent = 'Durdur';
-    const box = $('.box'), S = box.clientWidth;
-    gsap.set('#boxDot', { left: -8, bottom: -8, top: 'auto' });
-    const tl = gsap.timeline({ onComplete: () => { stopBreath(); $('#phase').textContent = 'Güzel. Nasıl hissediyorsun?'; } });
-    const phases = [
-      ['Nefes al', { value: 1, ease: 'sine.inOut' }, { bottom: S - 8, left: -8 }],
-      ['Tut', null, { left: S - 8, bottom: S - 8 }],
-      ['Yavaşça ver', { value: 0, ease: 'sine.inOut' }, { bottom: -8, left: S - 8 }],
-      ['Tut', null, { left: -8, bottom: -8 }]
-    ];
+    const tl = gsap.timeline({ onComplete: () => { stopBreath(); $('#phase').textContent = 'Nasıl hissediyorsun?'; } });
+    const names = ['Nefes al', 'Tut', 'Yavaşça ver', 'Tut'];
     for (let round = 1; round <= 3; round++) {
-      phases.forEach(([name, breath, dot]) => {
+      pattern.forEach((sec, k) => {
+        if (!sec) return;
         const at = tl.duration();
-        tl.call(() => { $('#phase').textContent = name; }, null, at);
-        for (let k = 0; k < 4; k++) tl.call(() => { $('#count').textContent = `${4 - k} · tur ${round}/3`; }, null, at + k);
-        if (breath) tl.to(U.uBreath, { ...breath, duration: 4 }, at);
-        tl.to('#boxDot', { ...dot, duration: 4, ease: 'none' }, at);
+        tl.call(() => {
+          $('#phase').textContent = names[k];
+          gsap.fromTo('#phase', { opacity: 0.2 }, { opacity: 1, duration: 0.5 });
+        }, null, at);
+        for (let s = 0; s < sec; s++) tl.call(() => { $('#count').textContent = `${sec - s} saniye, ${round}. tur`; }, null, at + s);
+        if (k === 0) tl.to(U.uBreath, { value: 1, duration: sec, ease: 'sine.inOut' }, at);
+        else if (k === 2) tl.to(U.uBreath, { value: 0, duration: sec, ease: 'sine.inOut' }, at);
+        else tl.to({}, { duration: sec }, at);
       });
     }
     tl.to(U.uChaos, { value: 0.02, duration: tl.duration() }, 0);
     breathTl = tl;
   });
+  $('#count').textContent = patternText(pattern);
 
-  /* ---------- 8. 5-4-3-2-1 ---------- */
-  const steps = [
-    [5, 'Etrafında <b>görebildiğin</b> 5 şey say.'],
-    [4, '<b>Dokunabildiğin</b> 4 şeyi hisset: sıra, kalem, kumaş...'],
-    [3, '<b>Duyabildiğin</b> 3 sesi fark et.'],
-    [2, '<b>Kokusunu</b> alabildiğin 2 şey bul.'],
-    [1, 'Bir <b>tat</b> fark et. Ya da bir yudum su iç.'],
-    ['✓', 'Şu an buradasın. Sınav da bir "şimdi"den ibaret.']
-  ];
-  let gi = 0;
-  $('#gBtn').addEventListener('click', () => {
-    gi = (gi + 1) % steps.length;
-    gsap.timeline()
-      .to(['#gnum', '#gtxt'], { opacity: 0, y: -14, duration: 0.25 })
-      .call(() => { $('#gnum').textContent = steps[gi][0]; $('#gtxt').innerHTML = steps[gi][1]; })
-      .fromTo('#gnum', { opacity: 0, y: 20, scale: 0.6 }, { opacity: 1, y: 0, scale: 1, duration: 0.6, ease: 'back.out(2)' })
-      .fromTo('#gtxt', { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.4 }, '<0.1');
-    $('#gBtn').textContent = gi === steps.length - 1 ? 'Baştan başla' : 'Sonraki adım';
-  });
-
-  /* ---------- 9. SEKMELER ---------- */
-  $$('.tab').forEach(t => t.addEventListener('click', () => {
-    $$('.tab').forEach(x => x.classList.toggle('on', x === t));
-    $$('.pane').forEach((p, i) => p.classList.toggle('on', i === +t.dataset.t));
-    gsap.fromTo($$('.pane.on li'), { opacity: 0, y: 16 }, { opacity: 1, y: 0, stagger: 0.07, duration: 0.5, ease: 'power3.out' });
+  /* ---------- 9. DUYULAR ---------- */
+  const senses = $$('#senses .sense');
+  const markNext = () => { const n = senses.find(s => !s.classList.contains('done')); senses.forEach(s => s.classList.toggle('next', s === n)); };
+  senses.forEach(s => s.addEventListener('click', () => {
+    const next = senses.find(x => !x.classList.contains('done'));
+    if (!next) { senses.forEach(x => x.classList.remove('done')); gsap.to('#senseDone', { opacity: 0 }); markNext(); return; }
+    if (s !== next) { pop(next); return; }
+    s.classList.add('done'); pop(s); markNext();
+    if (!senses.find(x => !x.classList.contains('done'))) gsap.fromTo('#senseDone', { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.8, delay: 0.2 });
   }));
+  markNext();
 
-  /* ---------- 10. KONTROL AYIRICI ---------- */
-  $$('#chips .chip').forEach(c => c.addEventListener('click', () => {
+  /* ---------- 10. PLAN ---------- */
+  seg($('#planSeg'), b => {
+    $$('.list').forEach((l, i) => l.classList.toggle('on', i === +b.dataset.t));
+    gsap.fromTo('.list.on li', { opacity: 0, y: 10 }, { opacity: 1, y: 0, stagger: 0.05, duration: 0.5, ease: 'power2.out' });
+  });
+  $$('.check').forEach(c => c.addEventListener('click', () => { c.classList.toggle('on'); c.setAttribute('aria-pressed', c.classList.contains('on')); }));
+  function renderPlan() {
+    const picked = $$('.check.on').map(c => c.querySelector('b').textContent.replace(/\.$/, ''));
+    $('#myplan').innerHTML = picked.length
+      ? picked.map(p => `<span>${p}</span>`).join('')
+      : '';
+  }
+
+  /* ---------- 11. TEVEKKÜL ---------- */
+  $$('#pool button').forEach(c => c.addEventListener('click', () => {
     const target = c.dataset.in === '1' ? $('#binYes') : $('#binNo');
     const from = c.getBoundingClientRect();
     const clone = c.cloneNode(true);
+    clone.tabIndex = -1;
     target.appendChild(clone);
     const to = clone.getBoundingClientRect();
     c.style.visibility = 'hidden';
-    gsap.from(clone, { x: from.left - to.left, y: from.top - to.top, duration: 0.7, ease: 'power3.inOut',
-      onComplete: () => c.remove() });
+    gsap.from(clone, { x: from.left - to.left, y: from.top - to.top, duration: 0.6, ease: 'power3.inOut', onComplete: () => c.remove() });
   }));
 
-  /* ---------- 11. QUIZ ---------- */
+  /* ---------- 12. QUIZ ---------- */
   const quiz = [
-    { q: 'Sınavdan önceki gece en iyi strateji hangisi?',
+    { q: 'Sınavdan önceki gece en iyisi hangisi?',
       o: ['Sabaha kadar tekrar etmek', 'Kısa bir tekrar ve erken uyku', 'Hiç bakmadan dizi izlemek'], a: 1,
-      w: 'Uyku sırasında beyin gün içinde öğrendiklerini pekiştirir. Sabahlamak hem hafızayı hem dikkati zayıflatır.' },
-    { q: 'Sınavda bir soruda kilitlendin. Ne yaparsın?',
+      w: 'Uyku, gün içinde öğrendiklerini pekiştirir. Sabahlamak hem hafızayı hem dikkati zayıflatır.' },
+    { q: 'Bir soruda kilitlendin. Ne yaparsın?',
       o: ['Çözene kadar uğraşırım', 'İşaretler, geçerim, sonra dönerim', 'Moralim bozulur, kâğıdı veririm'], a: 1,
-      w: 'Bir soruya takılmak tüm sınavın süresini ve moralini yer. Önce yapabildiklerini topla.' },
+      w: 'Tek bir soru, sınavın süresini ve moralini yiyebilir. Önce yapabildiklerini topla.' },
     { q: 'Biraz kaygı hissetmek...',
-      o: ['Her zaman zararlıdır', 'Orta düzeyde odaklanmaya yardım eder', 'Sadece hazırlıksız öğrencilerde olur'], a: 1,
-      w: 'Ters U eğrisini hatırla: orta düzey kaygı dikkati açar. Sorun kaygının varlığı değil, dozu.' }
+      o: ['Her zaman zararlıdır', 'Orta düzeyde odağa yardım eder', 'Sadece hazırlıksız öğrencilerde olur'], a: 1,
+      w: 'Eğriyi hatırla: orta düzey kaygı dikkati açar. Sorun kaygının varlığı değil, dozu.' }
   ];
-  let quizStarted = false, score = 0;
+  let quizI = 0, score = 0;
   function renderQuiz(i) {
-    quizStarted = true;
+    quizI = i;
     const box = $('#quiz');
     if (i >= quiz.length) {
-      box.innerHTML = `<p class="qn">SONUÇ</p><h3>${score} / ${quiz.length}</h3>
-        <p class="fb-txt">${score === quiz.length ? 'Tam isabet. Bu bilgiyi sınav haftasında da hatırla.' : 'Yanlışlar burada öğrenme fırsatı. Sınavda da öyle.'}</p>
-        <button class="btn ghost" id="qAgain">Tekrar dene</button>`;
+      box.innerHTML = `<p class="qhead">Sonuç</p><h2 class="quiz-q">${quiz.length} sorudan ${score} doğru.</h2>
+        <p class="why">${score === quiz.length ? 'Bunu sınav haftasında da hatırla.' : 'Yanlışlar burada bir şey öğretti. Sınavda da öyle.'}</p>
+        <div class="quiz-foot"><button class="pill" id="qAgain">Yeniden başla</button></div>`;
       $('#qAgain').onclick = () => { score = 0; renderQuiz(0); };
-      gsap.from(box.children, { opacity: 0, y: 20, stagger: 0.1 });
-      return;
+    } else {
+      const d = quiz[i];
+      box.innerHTML = `<p class="qhead">Soru ${i + 1} / ${quiz.length}</p><h2 class="quiz-q">${d.q}</h2>
+        ${d.o.map((o, k) => `<button class="opt" data-k="${k}"><span>${o}</span><span class="mark"></span></button>`).join('')}
+        <p class="why"></p><div class="quiz-foot"></div>`;
+      let done = false;
+      $$('.opt', box).forEach(b => b.addEventListener('click', () => {
+        if (done) return; done = true;
+        const k = +b.dataset.k, ok = k === d.a;
+        if (ok) score++;
+        const right = $$('.opt', box)[d.a];
+        right.classList.add('right'); right.querySelector('.mark').textContent = 'Doğru cevap';
+        if (!ok) { b.classList.add('wrong'); b.querySelector('.mark').textContent = 'Senin cevabın'; }
+        $('.why', box).textContent = d.w;
+        gsap.fromTo($('.why', box), { opacity: 0 }, { opacity: 1, duration: 0.5 });
+        $('.quiz-foot', box).innerHTML = `<button class="pill">${i < quiz.length - 1 ? 'Sonraki soru' : 'Sonucu gör'}</button>`;
+        $('.quiz-foot .pill', box).onclick = () => renderQuiz(i + 1);
+      }));
     }
-    const d = quiz[i];
-    box.innerHTML = `<p class="qn">SORU ${i + 1} / ${quiz.length}</p><h3>${d.q}</h3>
-      <div class="opts">${d.o.map((o, k) => `<button class="opt" data-k="${k}">${o}</button>`).join('')}</div>
-      <p class="fb-txt"></p>`;
-    gsap.from(box.children, { opacity: 0, y: 20, stagger: 0.08, duration: 0.6, ease: 'power3.out' });
-    $$('.opt', box).forEach(b => b.addEventListener('click', () => {
-      if (box.dataset.done === String(i)) return;
-      box.dataset.done = String(i);
-      const k = +b.dataset.k, ok = k === d.a;
-      if (ok) score++;
-      b.classList.add(ok ? 'right' : 'wrong');
-      $$('.opt', box)[d.a].classList.add('right');
-      gsap.fromTo(b, { x: ok ? 0 : -8 }, { x: 0, duration: 0.5, ease: ok ? 'power2.out' : 'elastic.out(1,.3)' });
-      $('.fb-txt', box).innerHTML = `<b>${ok ? 'Doğru.' : 'Tam değil.'}</b> ${d.w}`;
-      const nb = document.createElement('button');
-      nb.className = 'btn ghost'; nb.textContent = i < quiz.length - 1 ? 'Sonraki soru' : 'Sonucu gör';
-      nb.onclick = () => renderQuiz(i + 1);
-      box.appendChild(nb);
-      gsap.from(nb, { opacity: 0, y: 10 });
-    }));
+    gsap.fromTo(box.children, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.7, stagger: 0.06, ease: 'power3.out' });
   }
 
   /* ---------- BAŞLAT ---------- */
-  if (reduce) gsap.globalTimeline.timeScale(4);
+  if (reduce) gsap.globalTimeline.timeScale(10);
+  setAnx(5);
   const start = parseInt(location.hash.slice(1), 10);
   go(Number.isFinite(start) ? start - 1 : 0);
 })();

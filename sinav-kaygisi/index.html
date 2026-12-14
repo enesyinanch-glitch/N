@@ -8,250 +8,253 @@
 </head>
 <body>
 <canvas id="bg"></canvas>
-<div class="grain"></div>
-
-<header class="topbar">
-  <span class="brand">Uluslararası Fatih Sultan Mehmet Anadolu İmam Hatip Lisesi</span>
-  <span class="counter"><b id="cur">01</b> / <span id="tot">13</span></span>
-</header>
 
 <main id="deck">
 
-<!-- 1 · KAPAK -->
-<section class="slide" data-chaos="0.55" data-orb="2.2">
-  <div class="col">
-    <p class="kicker" data-a>Rehberlik Semineri</p>
-    <h1 class="display" data-a>Sınav Kaygısıyla<br><em>Başa Çıkmak</em></h1>
-    <p class="lead" data-a>Amaç kaygıyı yok etmek değil. Onu yönetmeyi öğrenmek.</p>
-    <p class="hint" data-a><kbd>→</kbd> ya da <kbd>Boşluk</kbd> ile ilerle · <kbd>F</kbd> tam ekran</p>
+<!-- 1 -->
+<section class="slide center" data-chaos="0.55" data-orb="0" data-orb-z="-2">
+  <div class="stack">
+    <p class="school" data-a>Uluslararası Fatih Sultan Mehmet Anadolu İmam Hatip Lisesi</p>
+    <h1 class="hero" data-a>Sınav kaygısı.</h1>
+    <p class="sub" data-a>Onu yok etmeyeceğiz. Yönetmeyi öğreneceğiz.</p>
   </div>
 </section>
 
-<!-- 2 · ÖLÇÜM -->
-<section class="slide" data-chaos="slider" data-orb="2.4">
-  <div class="col">
-    <p class="kicker" data-a>Önce bir ölçelim</p>
+<!-- 2 -->
+<section class="slide center" data-chaos="slider" data-orb="0" data-orb-z="-3">
+  <div class="stack">
     <h2 data-a>Yaklaşan bir sınavı düşün.<br>Kaygın şu an kaç?</h2>
-    <div class="meter" data-a>
-      <input type="range" id="anx" min="0" max="10" value="5" aria-label="Kaygı düzeyi">
-      <div class="meter-read"><span id="anxVal">5</span><small id="anxLbl">Hafif gergin</small></div>
-    </div>
-    <p class="note" data-a>Sağdaki küreye bak: kaygın arttıkça o da dağılıyor. Sunumun sonunda tekrar ölçeceğiz.</p>
+    <div class="bignum" id="anxVal" data-a>5</div>
+    <div class="scale" id="scale1" data-a role="radiogroup" aria-label="Kaygı düzeyi"></div>
+    <p class="caption" data-a><span>Sakin</span><span>Alarm</span></p>
   </div>
 </section>
 
-<!-- 3 · YERKES-DODSON -->
-<section class="slide" data-chaos="0.45" data-orb="9">
-  <div class="col wide">
-    <p class="kicker" data-a>Kaygı düşmanın değil</p>
-    <h2 data-a>Biraz kaygı seni keskinleştirir.<br>Fazlası kilitler.</h2>
-    <div class="curve-wrap" data-a>
-      <svg id="curve" viewBox="0 0 520 300" aria-label="Kaygı ve performans eğrisi">
-        <defs>
-          <linearGradient id="cg" x1="0" x2="1">
-            <stop offset="0" stop-color="#7dd3fc"/><stop offset=".5" stop-color="#5eead4"/><stop offset="1" stop-color="#fb7185"/>
-          </linearGradient>
-        </defs>
-        <line x1="40" y1="270" x2="500" y2="270" class="axis"/>
-        <line x1="40" y1="270" x2="40" y2="20" class="axis"/>
-        <text x="500" y="292" text-anchor="end" class="ax-t">Kaygı →</text>
-        <text x="48" y="22" class="ax-t">Performans</text>
-        <path id="curvePath" fill="none" stroke="url(#cg)" stroke-width="4" stroke-linecap="round"/>
-        <circle id="curveDot" r="11" class="dot"/>
+<!-- 3 -->
+<section class="slide" data-chaos="0.45" data-orb="off">
+  <div class="split">
+    <div>
+      <h2 data-a>Biraz kaygı işine yarar.</h2>
+      <p class="sub" data-a>Fazlası seni kilitler. Eğrinin neresinde olduğuna dokun.</p>
+      <div class="seg" id="zoneSeg" data-a>
+        <button data-v="14">Az</button><button data-v="50" class="on">Orta</button><button data-v="88">Fazla</button>
+      </div>
+      <p class="zone-text" id="zoneText" data-a></p>
+    </div>
+    <figure class="curve" data-a>
+      <svg id="curve" viewBox="0 0 520 320" aria-label="Kaygı ve performans eğrisi">
+        <path id="curvePath" fill="none"/>
+        <line x1="20" y1="290" x2="500" y2="290" class="axis"/>
+        <text x="20" y="312" class="ax">Kaygı az</text>
+        <text x="500" y="312" class="ax" text-anchor="end">Kaygı fazla</text>
+        <text x="20" y="18" class="ax">Performans</text>
+        <circle id="curveDot" r="9"/>
       </svg>
-      <div class="curve-side">
-        <input type="range" id="curveIn" min="0" max="100" value="15" aria-label="Kaygı seviyesi">
-        <div id="curveTxt" class="card"></div>
-      </div>
-    </div>
-    <p class="src" data-a>Ters U eğrisi: Yerkes–Dodson yasası (1908). Kesin bir formül değil, kullanışlı bir harita.</p>
+      <figcaption>Yerkes–Dodson yasası, 1908</figcaption>
+    </figure>
   </div>
 </section>
 
-<!-- 4 · BEDEN -->
-<section class="slide" data-chaos="0.5" data-orb="9">
-  <div class="col wide">
-    <p class="kicker" data-a>Vücudunda neler oluyor?</p>
-    <h2 data-a>Beynindeki alarm (amigdala) sınavı<br>bir <em>tehlike</em> sanıyor.</h2>
-    <div class="grid3" data-a id="body">
-      <button class="tile"><span class="ico">♥</span><b>Kalp hızlanır</b><span class="why">Kaslara daha fazla kan pompalanır. Vücut kaçmaya hazırlanıyor.</span></button>
-      <button class="tile"><span class="ico">≋</span><b>Nefes sıklaşır</b><span class="why">Daha çok oksijen almaya çalışırsın. Hızlı ve sığ nefes baş dönmesi yapabilir.</span></button>
-      <button class="tile"><span class="ico">◎</span><b>Mide düğümlenir</b><span class="why">Sindirim "şimdi sırası değil" diye beklemeye alınır.</span></button>
-      <button class="tile"><span class="ico">☁</span><b>Zihin boşalır</b><span class="why">Stres hormonları çalışma belleğini zorlar. "Biliyordum ama aklıma gelmedi" buradan gelir.</span></button>
-      <button class="tile"><span class="ico">◇</span><b>Avuçlar terler</b><span class="why">Vücut, yoğun efora hazırlık için kendini soğutmaya başlar.</span></button>
-      <button class="tile"><span class="ico">⌁</span><b>Kaslar gerilir</b><span class="why">Omuz, çene ve boyun savaşmaya ya da kaçmaya hazır bekler.</span></button>
+<!-- 4 -->
+<section class="slide" data-chaos="0.5" data-orb="off">
+  <div class="wide">
+    <h2 data-a>Vücudun alarm veriyor.</h2>
+    <p class="sub" data-a>Beynin sınavı bir tehlike sanıyor. Her birine dokun, nedenini gör.</p>
+    <div class="bento" id="body" data-a>
+      <button class="tile big">
+        <span class="t">Zihnin boşalıyor</span>
+        <span class="d">Stres hormonları çalışma belleğini zorlar. "Biliyordum ama aklıma gelmedi" hissi buradan gelir.</span>
+      </button>
+      <button class="tile"><span class="t">Kalbin hızlanıyor</span><span class="d">Kaslarına daha çok kan gidiyor. Vücut kaçmaya hazırlanıyor.</span></button>
+      <button class="tile"><span class="t">Nefesin sıklaşıyor</span><span class="d">Daha çok oksijen almaya çalışıyorsun. Hızlı, sığ nefes başını döndürebilir.</span></button>
+      <button class="tile"><span class="t">Miden düğümleniyor</span><span class="d">Sindirim, "şimdi sırası değil" diye beklemeye alınıyor.</span></button>
+      <button class="tile"><span class="t">Avuçların terliyor</span><span class="d">Vücut, yoğun bir efora hazırlanırken kendini soğutuyor.</span></button>
+      <button class="tile"><span class="t">Omuzların geriliyor</span><span class="d">Kaslar savaşmaya ya da kaçmaya hazır bekliyor.</span></button>
     </div>
-    <p class="punch" data-a>Bunlar arıza değil. Yanlış zamanda çalan bir yangın alarmı. <span class="muted">Kartlara dokun.</span></p>
   </div>
 </section>
 
-<!-- 5 · DÜŞÜNCE TUZAKLARI -->
-<section class="slide" data-chaos="0.4" data-orb="9">
-  <div class="col wide">
-    <p class="kicker" data-a>Düşünce tuzakları</p>
-    <h2 data-a>Kaygıyı büyüten çoğu zaman sınav değil,<br>sınav hakkında <em>kendine söylediklerin.</em></h2>
-    <div class="flips" data-a>
-      <div class="flip"><div class="fi"><div class="ff"><small>Felaketleştirme</small><p>"Bu sınavı kötü geçersem hayatım biter."</p></div><div class="fb"><p>Bir sınav, bir veri noktası. Telafisi olan bir gün.</p></div></div></div>
-      <div class="flip"><div class="fi"><div class="ff"><small>Ya hep ya hiç</small><p>"Tam puan alamazsam başarısızım."</p></div><div class="fb"><p>70'ten 80'e çıkmak da bir başarı.</p></div></div></div>
-      <div class="flip"><div class="fi"><div class="ff"><small>Kâhinlik</small><p>"Kesin kötü geçecek, biliyorum."</p></div><div class="fb"><p>Geleceği bilemem. Elimde olan, bugünkü hazırlığım.</p></div></div></div>
-      <div class="flip"><div class="fi"><div class="ff"><small>Zihin okuma</small><p>"Herkes beni aptal sanacak."</p></div><div class="fb"><p>Herkes kendi sınavıyla meşgul. Kimse benim notumu düşünmüyor.</p></div></div></div>
-      <div class="flip"><div class="fi"><div class="ff"><small>Kıyaslama</small><p>"Arkadaşım benden çok daha iyi."</p></div><div class="fb"><p>Benim yarışım dünkü kendimle.</p></div></div></div>
+<!-- 5 -->
+<section class="slide center" data-chaos="0.35" data-orb="off">
+  <div class="stack">
+    <h2 data-a>Bu cümleler tanıdık mı?</h2>
+    <p class="sub" data-a>Birine dokun. Aynı düşüncenin daha dengeli hâlini göreceksin.</p>
+    <div class="thoughts" data-a>
+      <button class="thought"><span class="q">"Bu sınavı kötü geçersem hayatım biter."</span><span class="a">Bir sınav, bir gün. Telafisi var.</span><small>Felaketleştirme</small></button>
+      <button class="thought"><span class="q">"Tam puan alamazsam başarısızım."</span><span class="a">70'ten 80'e çıkmak da başarı.</span><small>Ya hep ya hiç</small></button>
+      <button class="thought"><span class="q">"Kesin kötü geçecek."</span><span class="a">Geleceği bilemem. Bugünkü hazırlığım elimde.</span><small>Kâhinlik</small></button>
+      <button class="thought"><span class="q">"Herkes beni aptal sanacak."</span><span class="a">Herkes kendi sınavıyla meşgul.</span><small>Zihin okuma</small></button>
+      <button class="thought"><span class="q">"Arkadaşım benden çok daha iyi."</span><span class="a">Benim yarışım dünkü kendimle.</span><small>Kıyaslama</small></button>
     </div>
-    <p class="punch" data-a><span class="muted">Kartı çevir, düşüncenin dengeli halini gör.</span></p>
   </div>
 </section>
 
-<!-- 6 · DÜŞÜNCE LABORATUVARI -->
-<section class="slide" data-chaos="0.35" data-orb="2.6">
-  <div class="col">
-    <p class="kicker" data-a>Düşünce laboratuvarı</p>
-    <h2 data-a>Kendi düşünceni yaz,<br>üç soruyla sına.</h2>
-    <input id="thought" class="field" data-a placeholder="Örn: Matematikten kesin kalacağım." maxlength="90">
+<!-- 6 -->
+<section class="slide" data-chaos="0.3" data-orb="off">
+  <div class="narrow">
+    <h2 data-a>Düşünceni sına.</h2>
+    <p class="sub" data-a>Aklından geçen bir cümleyi yaz ya da birini seç.</p>
+    <form class="ask" id="ask" data-a>
+      <input id="thought" placeholder="Matematikten kesin kalacağım." maxlength="90" aria-label="Düşüncen">
+      <button class="pill" type="submit">Sına</button>
+    </form>
+    <div class="samples" data-a>
+      <button type="button">Her şeyi unutacağım.</button>
+      <button type="button">Herkes benden iyi.</button>
+      <button type="button">Ailemi hayal kırıklığına uğratacağım.</button>
+    </div>
     <ol class="qs" id="qs">
-      <li>Bunun <b>kesin</b> olduğuna dair kanıtım ne? Aksini gösteren bir şey var mı?</li>
-      <li>En yakın arkadaşım bunu söyleseydi ona <b>ne derdim?</b></li>
-      <li>Bu düşüncenin daha <b>dengeli</b> hali ne olurdu?</li>
+      <li><span class="echo" id="echo"></span>Bunun kesin olduğuna dair kanıtın ne?</li>
+      <li>En yakın arkadaşın bunu söyleseydi, ona ne derdin?</li>
+      <li>Bu cümlenin daha dengeli hâli ne olurdu?</li>
     </ol>
-    <button class="btn" id="qBtn" data-a>Sorgula</button>
   </div>
 </section>
 
-<!-- 7 · KUTU NEFESİ -->
-<section class="slide" data-chaos="0.15" data-orb="0" id="breathSlide">
-  <div class="breath-ui">
-    <p class="kicker" data-a>Hep birlikte deneyelim</p>
-    <h2 data-a>Kutu Nefesi <span class="muted">4 · 4 · 4 · 4</span></h2>
-    <div class="breath-center">
-      <div class="phase" id="phase">Hazır mısın?</div>
-      <div class="count" id="count"></div>
+<!-- 7 -->
+<section class="slide center" data-chaos="0.15" data-orb="0" data-orb-z="-1" id="breathSlide">
+  <div class="breath">
+    <div class="seg" id="techSeg" data-a>
+      <button class="on" data-p="4,4,4,4">Kutu nefesi</button>
+      <button data-p="4,7,8,0">4-7-8</button>
+      <button data-p="4,0,6,0">Uzun veriş</button>
     </div>
-    <div class="box" aria-hidden="true"><i id="boxDot"></i></div>
-    <button class="btn" id="breathBtn" data-a>Başlat · 3 tur</button>
-    <p class="note center" data-a>Nefes vermeyi yavaşlatmak vücudun "fren" sistemini (parasempatik sinir sistemi) devreye sokar.</p>
+    <div class="breath-mid">
+      <div class="phase" id="phase">Birlikte nefes alalım.</div>
+      <div class="count" id="count">4 saniye al, 4 tut, 4 ver, 4 tut.</div>
+    </div>
+    <div class="breath-foot" data-a>
+      <button class="pill" id="breathBtn">Başlat</button>
+      <p class="fine">Nefesi yavaş vermek, vücudun fren sistemini çalıştırır.</p>
+    </div>
   </div>
 </section>
 
-<!-- 8 · 5-4-3-2-1 -->
-<section class="slide" data-chaos="0.2" data-orb="2.6">
-  <div class="col">
-    <p class="kicker" data-a>Zihin dağıldığında</p>
-    <h2 data-a>5-4-3-2-1 ile<br>"şimdi"ye dön.</h2>
-    <div class="ground" data-a id="ground">
-      <div class="gnum" id="gnum">5</div>
-      <div class="gtxt" id="gtxt">Etrafında <b>görebildiğin</b> 5 şey say.</div>
+<!-- 8 -->
+<section class="slide center" data-chaos="0.2" data-orb="off">
+  <div class="stack">
+    <h2 data-a>Dağıldığında, şimdiye dön.</h2>
+    <p class="sub" data-a>Sınavın ortasında bile işe yarar. Sırayla dokun.</p>
+    <div class="senses" id="senses" data-a>
+      <button class="sense"><span class="n">5</span><span class="l">şey gör</span></button>
+      <button class="sense"><span class="n">4</span><span class="l">şeye dokun</span></button>
+      <button class="sense"><span class="n">3</span><span class="l">ses duy</span></button>
+      <button class="sense"><span class="n">2</span><span class="l">koku fark et</span></button>
+      <button class="sense"><span class="n">1</span><span class="l">tat al</span></button>
     </div>
-    <button class="btn ghost" id="gBtn" data-a>Sonraki adım</button>
-    <p class="note" data-a>Sınavın ortasında bile yapılabilir. Dikkatini kaygı döngüsünden çıkarıp duyularına taşır.</p>
+    <p class="after" id="senseDone">Şu an buradasın.</p>
   </div>
 </section>
 
-<!-- 9 · STRATEJİLER -->
-<section class="slide" data-chaos="0.25" data-orb="9">
-  <div class="col wide">
-    <p class="kicker" data-a>Pratik plan</p>
-    <h2 data-a>Ne zaman, ne yapmalı?</h2>
-    <div class="tabs" data-a role="tablist">
-      <button class="tab on" data-t="0">Sınavdan önce</button>
-      <button class="tab" data-t="1">Sınav sabahı</button>
-      <button class="tab" data-t="2">Sınav sırasında</button>
-      <button class="tab" data-t="3">Sınavdan sonra</button>
+<!-- 9 -->
+<section class="slide" data-chaos="0.2" data-orb="off">
+  <div class="narrow">
+    <h2 data-a>Kendi planını kur.</h2>
+    <p class="sub" data-a>Yapacaklarını işaretle. Sona kadar seninle gelsin.</p>
+    <div class="seg" id="planSeg" data-a>
+      <button class="on" data-t="0">Önceki günler</button><button data-t="1">Sınav sabahı</button><button data-t="2">Sınavda</button><button data-t="3">Sonrasında</button>
     </div>
-    <div class="panes" data-a>
-      <ul class="pane on">
-        <li><b>Aralıklı tekrar.</b> Bir günde 6 saat yerine 6 günde 1'er saat. Bilgi daha kalıcı olur.</li>
-        <li><b>Kendini test et.</b> Sadece okumak yetmez; soru çözmek ve kitabı kapatıp anlatmak hatırlamayı güçlendirir.</li>
-        <li><b>Uyku pazarlık konusu değil.</b> Gençler için önerilen 8–10 saat. Uyku, öğrendiklerini kalıcı hale getirir.</li>
-        <li><b>Sabahlamak yok.</b> Son gece kısa bir tekrar, sonra erken yatak.</li>
+    <div class="lists" data-a>
+      <ul class="list on">
+        <li><button class="check"><b>Aralıklı tekrar yap.</b> Bir günde altı saat yerine altı günde birer saat.</button></li>
+        <li><button class="check"><b>Kendini test et.</b> Okumak yetmez. Soru çöz, kitabı kapatıp anlat.</button></li>
+        <li><button class="check"><b>8–10 saat uyu.</b> Uyku, öğrendiklerini kalıcı yapar.</button></li>
+        <li><button class="check"><b>Son gece sabahlama.</b> Kısa bir tekrar, sonra yatak.</button></li>
       </ul>
-      <ul class="pane">
-        <li><b>Kahvaltı ve su.</b> Aç ve susuz bir beyin daha kolay alarm verir.</li>
-        <li><b>Erken çık.</b> Yetişme telaşı kaygıya bedava yakıt.</li>
-        <li><b>Kaygını yaz.</b> Sınavdan önce 10 dakika endişelerini kâğıda dökmek, araştırmalarda performansı artırmış (Ramirez & Beilock, 2011).</li>
-        <li><b>Kapı önü sohbetlerinden uzak dur.</b> "Sen o konuya çalıştın mı?" sorusu kimseye yaramaz.</li>
+      <ul class="list">
+        <li><button class="check"><b>Kahvaltı et, su iç.</b> Aç bir beyin daha kolay alarm verir.</button></li>
+        <li><button class="check"><b>Erken çık.</b> Yetişme telaşı kaygıyı büyütür.</button></li>
+        <li><button class="check"><b>Kaygını kâğıda yaz.</b> On dakikalık yazma, sınav performansını artırmış (Ramirez ve Beilock, 2011).</button></li>
+        <li><button class="check"><b>Kapı önü sohbetine girme.</b> "O konuya çalıştın mı?" kimseye yaramaz.</button></li>
       </ul>
-      <ul class="pane">
-        <li><b>Önce tüm kâğıda göz at.</b> Haritayı görmek belirsizliği azaltır.</li>
-        <li><b>Kolaydan başla.</b> İlk doğru cevaplar özgüveni ısıtır.</li>
-        <li><b>Takıldığın soruyu işaretle, geç.</b> Sonra dönmek bir yenilgi değil, bir strateji.</li>
-        <li><b>Zihnin boşalırsa:</b> kalemi bırak, 2 kutu nefesi al, sonra devam et.</li>
+      <ul class="list">
+        <li><button class="check"><b>Önce kâğıda göz at.</b> Haritayı görmek belirsizliği azaltır.</button></li>
+        <li><button class="check"><b>Kolaydan başla.</b> İlk doğrular özgüveni ısıtır.</button></li>
+        <li><button class="check"><b>Takıldığın soruyu işaretle, geç.</b> Sonra dönmek bir stratejidir.</button></li>
+        <li><button class="check"><b>Kalemi bırak, iki nefes al.</b> Zihnin boşalırsa önce bunu yap.</button></li>
       </ul>
-      <ul class="pane">
-        <li><b>Cevap karşılaştırma maratonu yapma.</b> Değiştiremeyeceğin şeye enerji harcama.</li>
-        <li><b>Kendini ödüllendir.</b> Sonuç ne olursa olsun emeğin gerçekti.</li>
-        <li><b>Hatayı hükme çevirme.</b> "Ben yapamam" değil, "Bu konuyu tekrar etmeliyim."</li>
+      <ul class="list">
+        <li><button class="check"><b>Cevap karşılaştırma.</b> Değiştiremeyeceğin şeye enerji harcama.</button></li>
+        <li><button class="check"><b>Kendini ödüllendir.</b> Sonuç ne olursa olsun emeğin gerçekti.</button></li>
+        <li><button class="check"><b>Hatayı hükme çevirme.</b> "Yapamam" değil, "bu konuyu tekrar edeceğim."</button></li>
       </ul>
     </div>
   </div>
 </section>
 
-<!-- 10 · TEVEKKÜL / KONTROL -->
-<section class="slide" data-chaos="0.15" data-orb="9">
-  <div class="col wide">
-    <p class="kicker" data-a>Önce deveni bağla</p>
-    <blockquote class="quote" data-a>"Deveni bağla, sonra tevekkül et."<cite>Tirmizî, Kıyâmet 60</cite></blockquote>
-    <p class="lead small" data-a>Bağlamak senin payın. Tevekkül, kontrol edemediğini bırakmak. Şimdi ayıralım: <span class="muted">her maddeye dokun.</span></p>
-    <div class="sorter" data-a>
-      <div class="chips" id="chips">
-        <button class="chip" data-in="1">Ne kadar çalıştığım</button>
-        <button class="chip" data-in="0">Hangi soruların geleceği</button>
-        <button class="chip" data-in="1">Uyku saatim</button>
-        <button class="chip" data-in="0">Arkadaşlarımın puanı</button>
-        <button class="chip" data-in="1">Nefesim</button>
-        <button class="chip" data-in="0">Salonun sıcaklığı</button>
-        <button class="chip" data-in="1">Kendimle nasıl konuştuğum</button>
-        <button class="chip" data-in="0">Sonuçların açıklanma tarihi</button>
-      </div>
-      <div class="buckets">
-        <div class="bucket yes"><h4>Benim payım · bağla</h4><div class="bin" id="binYes"></div></div>
-        <div class="bucket no"><h4>Tevekkül · bırak</h4><div class="bin" id="binNo"></div></div>
-      </div>
+<!-- 10 -->
+<section class="slide center" data-chaos="0.12" data-orb="off">
+  <div class="stack">
+    <blockquote class="quote" data-a>“Deveni bağla, sonra tevekkül et.”</blockquote>
+    <p class="cite" data-a>Tirmizî, Kıyâmet 60</p>
+    <p class="sub" data-a>Hangisi senin elinde? Dokun, yerine gitsin.</p>
+    <div class="pool" id="pool" data-a>
+      <button data-in="1">Ne kadar çalıştığım</button>
+      <button data-in="0">Hangi soruların geleceği</button>
+      <button data-in="1">Uyku saatim</button>
+      <button data-in="0">Arkadaşlarımın puanı</button>
+      <button data-in="1">Nefesim</button>
+      <button data-in="0">Salonun sıcaklığı</button>
+      <button data-in="1">Kendimle nasıl konuştuğum</button>
+      <button data-in="0">Sonuçların açıklanma tarihi</button>
+    </div>
+    <div class="bins" data-a>
+      <div class="bin"><h3>Bağlarım</h3><p>Benim payım</p><div id="binYes"></div></div>
+      <div class="bin"><h3>Bırakırım</h3><p>Tevekkül</p><div id="binNo"></div></div>
     </div>
   </div>
 </section>
 
-<!-- 11 · QUIZ -->
-<section class="slide" data-chaos="0.12" data-orb="9">
-  <div class="col wide">
-    <p class="kicker" data-a>Mini test <span class="muted">· bu sefer kaygı yok</span></p>
-    <div class="quiz" data-a id="quiz"></div>
-  </div>
+<!-- 11 -->
+<section class="slide" data-chaos="0.1" data-orb="off">
+  <div class="narrow" id="quiz"></div>
 </section>
 
-<!-- 12 · YARDIM -->
-<section class="slide" data-chaos="0.1" data-orb="2.6">
-  <div class="col">
-    <p class="kicker" data-a>Ne zaman yardım istemeli?</p>
-    <h2 data-a>Kaygı hayatını yönetmeye başladıysa,<br>yalnız taşıma.</h2>
-    <ul class="signs" data-a>
-      <li>Haftalardır süren uyku ya da iştah değişikliği</li>
-      <li>Sınavlardan ya da okuldan kaçmak istemek</li>
-      <li>Ani kalp çarpıntısı, nefes darlığı, panik hissi</li>
-      <li>"Ne yapsam olmayacak" duygusunun geçmemesi</li>
-    </ul>
-    <p class="punch" data-a>Okulumuzun <b>rehberlik servisi</b> kapısı açık. Yardım istemek güçsüzlük değil, akıllıca bir strateji.</p>
-  </div>
-</section>
-
-<!-- 13 · KAPANIŞ -->
-<section class="slide" data-chaos="slider2" data-orb="2.4">
-  <div class="col">
-    <p class="kicker" data-a>Tekrar ölçelim</p>
-    <h2 data-a>Şimdi kaygın kaç?</h2>
-    <div class="meter" data-a>
-      <input type="range" id="anx2" min="0" max="10" value="5" aria-label="Kaygı düzeyi, son ölçüm">
-      <div class="meter-read"><span id="anx2Val">5</span><small id="anxDiff">Başta: 5</small></div>
+<!-- 12 -->
+<section class="slide" data-chaos="0.1" data-orb="off">
+  <div class="split">
+    <div>
+      <h2 data-a>Yalnız taşıma.</h2>
+      <p class="sub" data-a>Bunlardan biri haftalardır sürüyorsa, konuşmanın zamanı gelmiş.</p>
+      <ul class="signs" data-a>
+        <li>Uykun ya da iştahın değişti.</li>
+        <li>Sınavlardan, okuldan kaçmak istiyorsun.</li>
+        <li>Ani çarpıntı ya da nefes darlığı yaşıyorsun.</li>
+        <li>"Ne yapsam olmayacak" hissi geçmiyor.</li>
+      </ul>
     </div>
-    <h1 class="display sm" data-a>Sen bir <em>nottan</em> ibaret değilsin.</h1>
-    <p class="lead" data-a>Teşekkürler.</p>
+    <div class="door" data-a>
+      <p class="door-t">Rehberlik servisi</p>
+      <p class="door-d">Kapı açık. Yardım istemek güçsüzlük değil, akıllıca bir adım.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 13 -->
+<section class="slide center" data-chaos="slider2" data-orb="0" data-orb-z="-3">
+  <div class="stack">
+    <h2 data-a>Şimdi kaç?</h2>
+    <div class="bignum" id="anx2Val" data-a>5</div>
+    <div class="scale" id="scale2" data-a role="radiogroup" aria-label="Kaygı düzeyi, son ölçüm"></div>
+    <p class="delta" id="delta" data-a>Başta 5 demiştin.</p>
+    <div class="myplan" id="myplan" data-a></div>
+  </div>
+</section>
+
+<!-- 14 -->
+<section class="slide center" data-chaos="0.02" data-orb="0" data-orb-z="-2">
+  <div class="stack">
+    <h1 class="hero" data-a>Sen bir nottan<br>ibaret değilsin.</h1>
+    <p class="sub" data-a>Teşekkürler.</p>
   </div>
 </section>
 
 </main>
 
-<nav class="nav">
-  <button id="prev" aria-label="Önceki">←</button>
-  <div class="dots" id="dots"></div>
-  <button id="next" aria-label="Sonraki">→</button>
+<nav class="nav" aria-label="Slaytlar">
+  <button id="prev" aria-label="Önceki slayt"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <span class="counter"><span id="cur">1</span> / <span id="tot">14</span></span>
+  <button id="next" aria-label="Sonraki slayt"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
 </nav>
 <div class="progress"><i id="bar"></i></div>
 
