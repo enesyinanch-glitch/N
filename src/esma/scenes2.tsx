@@ -56,7 +56,7 @@ const Button: React.FC<{ done: number; idle: string; doneText: string; idleBg: s
 );
 
 /** 06 — website: URL types itself, page scrolls, location toggles, button gets clicked. */
-export const Web: React.FC = () => {
+export const Web: React.FC<{ titleColor?: string }> = ({ titleColor = C.ink }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const url = "psikologesmayinanc.com";
@@ -73,7 +73,7 @@ export const Web: React.FC = () => {
   ];
   return (
     <AbsoluteFill style={{ ...center, flexDirection: "column" }}>
-      <MaskUp delay={0}><div style={{ ...italic(76), marginBottom: 50 }}>Randevu ve bilgi için</div></MaskUp>
+      <MaskUp delay={0}><div style={{ ...italic(76, titleColor), marginBottom: 50 }}>Randevu ve bilgi için</div></MaskUp>
       <div style={{ position: "relative", transform: `translateY(${(1 - cardIn) * 300}px)`, opacity: cardIn }}>
         <Card>
           <div style={{ display: "flex", alignItems: "center", gap: 14, padding: "26px 30px", borderBottom: `10px solid ${C.navy}` }}>
@@ -124,7 +124,7 @@ export const Web: React.FC = () => {
 };
 
 /** 07 — Instagram profile; Follow gets clicked, reels pop in. */
-export const Insta: React.FC = () => {
+export const Insta: React.FC<{ titleColor?: string }> = ({ titleColor = C.ink }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const cardIn = spring({ frame: frame - 2, fps, config: { damping: 16 } });
@@ -132,7 +132,7 @@ export const Insta: React.FC = () => {
   const ring = interpolate(frame, [10, 40], [0, 360], { ...clamp, easing: OUT });
   return (
     <AbsoluteFill style={{ ...center, flexDirection: "column" }}>
-      <MaskUp delay={0}><div style={{ ...italic(80), marginBottom: 50 }}>Instagram'da</div></MaskUp>
+      <MaskUp delay={0}><div style={{ ...italic(80, titleColor), marginBottom: 50 }}>Instagram'da</div></MaskUp>
       <div style={{ position: "relative", transform: `translateY(${(1 - cardIn) * 300}px) scale(${0.9 + cardIn * 0.1})`, opacity: cardIn }}>
         <Card style={{ padding: 44 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 30 }}>

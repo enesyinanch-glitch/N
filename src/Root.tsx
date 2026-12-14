@@ -8,6 +8,7 @@ import { MotionDemo } from "./MotionDemo";
 import { Showreel, SHOWREEL_DURATION } from "./Showreel";
 import { EsmaPromo } from "./esma/EsmaPromo";
 import { EsmaFilm } from "./esma/film";
+import { EsmaMotion } from "./esma/v3/EsmaMotion";
 import { TOTAL } from "./esma/theme";
 
 export const RemotionRoot: React.FC = () => (
@@ -27,5 +28,6 @@ export const RemotionRoot: React.FC = () => (
   <Composition id="Showreel" component={Showreel} durationInFrames={SHOWREEL_DURATION} fps={30} width={1080} height={1920} />
   <Composition id="EsmaPromo" component={EsmaPromo} durationInFrames={TOTAL} fps={30} width={1080} height={1920} />
   <Composition id="EsmaFilm" component={EsmaFilm} durationInFrames={TOTAL} fps={30} width={1080} height={1920} />
+  <Composition id="EsmaMotion" component={EsmaMotion} durationInFrames={TOTAL} fps={30} width={1080} height={1920} />
   </>
 );
